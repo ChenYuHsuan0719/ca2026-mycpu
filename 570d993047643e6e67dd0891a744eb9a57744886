@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "570d993047643e6e67dd0891a744eb9a57744886",
+ "base": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-enc/routines.S"
+ ],
+ "change_sha256": "ab904e92f4fe46f1685ed01e9ed4d92a78d87721dc6485e21af265c2dc022043",
+ "questions": [
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 50,
+   "exercise": null,
+   "quote": "    slli a2, a2, 20",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "rs2 has to move to w[24:20] so a2 has to shift left 20 bits.\nIf without this instruction, it have to use 2 instructions to implement it (addi t4, x0, 20 \\n sll a2, a2, t4), then it will need more cycles."
+  },
+  {
+   "file": "software/programs/quiz-enc/routines.S",
+   "line": 82,
+   "exercise": null,
+   "quote": "    li t1, 1048576",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This instruction is to load the immediate 1048576, this immediate is to be the mask for taking out offset[20]. \nIf without this instruction, it can use srli t1, a3, 10 to shift right 10 bits(is for offset's range is -2048 - 2047, 2^20 is out of range so shift left to use andi mask out), then can use andi t1, t1, 1024 to take out the 10 th bit, next is use slli t1, t1, 21 to assign offset[10](actually is offset[20]) to the w[31]. \nIf use li t1, 1048567, it is out of -2048 - 2047, so li will become lui + addi, but 20 bit is in the upper place, so it can use only lui.\nThey are all use three instructions, the cycles won't change."
+  }
+ ],
+ "answered_at": "2026-12-12T18:38:01+0800"
+}
