@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "fdad05ab30a63fb00132614e036d0a7b8f832f24",
+ "base": "570d993047643e6e67dd0891a744eb9a57744886",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-arith/routines.S"
+ ],
+ "change_sha256": "73ee28d5a4859e04423812d68ddead3b059abb400533ec19fc428c07d064af2e",
+ "questions": [
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 34,
+   "exercise": null,
+   "quote": "    srai t0, a0, 31  # mask of a0 (if a0 is positive, t0 is all 0)",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This instruction is to get the mask of a0, it can use on get the absolute value of a0 (| a0 |).\nIf without this instruction, then it will need branch instruction to get absolute value.\nIf < 0 : 0 - itself ; If > 0 : Skip\nIf using branch, we have to consider that the pipeline will get wrong next instruction then have to flush, cost some cycles, so there will have more cycles."
+  },
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 105,
+   "exercise": null,
+   "quote": "    li t1, 0x40000000 # try bit",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This intruction is to load 0x40000000 to t1, is for initialize the \"try\" bit.\nThis sqrt is going to use this \"try\" bit to approach the sqaure root.\nIt will shift right 2 bits every try, if the result + try bit <= a0. \nIt also can separate as \"addi t1, x0, 1\" + \"slli t1, t1, 30\".\nSo witout this instruction, there will have more cycles."
+  }
+ ],
+ "answered_at": "2026-12-13T16:06:19+0800"
+}
