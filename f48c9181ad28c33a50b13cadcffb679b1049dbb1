@@ -1,0 +1,31 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "f48c9181ad28c33a50b13cadcffb679b1049dbb1",
+ "base": "fdad05ab30a63fb00132614e036d0a7b8f832f24",
+ "upstream": "cac8a96ce4a35c8754f85b6d3858fe428bfb78c3",
+ "files": [
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "a3872308f564489429828eeaaac30e8bd32047c6b726f988cdde37ba2f1ccea6",
+ "questions": [
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 23,
+   "exercise": null,
+   "quote": "    srli a0, t1, 16",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "#3\n\nThis instruction is to make the higher place 16 bit (The value is in the higher 16 bit of t1, and the t1 is calculate from \n\tli t1, 0X7FFF\n        add t1, a0, t1\n        add t1, t1, t0     t1 => The value afetr round to nearest, ties to even) down to lower place 16 bit (a0 = answer want it in lower 16 bit).\nIf without this instruction, it have to use two instruction to implement it.\nTwo instructions : li t2, 16     srl a0, t1, t2\nThere will have to use more cycles."
+  },
+  {
+   "file": "software/programs/quiz-sine/routines.S",
+   "line": 33,
+   "exercise": null,
+   "quote": "    addi t2, x0, 1024",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "This instruction is using addi to load the 1024 to t2, it can use x0 + the imm (1024) to implemnt.\nAnd this 1024 is to compare the \"p\" ; If p <= 1024, r = p ; otherwise r = 2048 − p (ble t1, t2, 1f)\nIf without this instruction, it can use \"li t2, 1024\" to replace it.\nBecause 1024 is not over the range of -2048 - 2047, so the \"li\" only need one instruction, don't need to expand to 2 instructions.\nSo the number of cycles are the same."
+  }
+ ],
+ "answered_at": "2026-12-14T15:03:59+0800"
+}
