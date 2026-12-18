@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "f6f7f02d56e79af8e158689b7136daecec3af52d",
+ "base": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "software/programs/quiz-arith/routines.S",
+  "software/programs/quiz-enc/routines.S",
+  "software/programs/quiz-nn/routines.S",
+  "software/programs/quiz-sine/routines.S"
+ ],
+ "change_sha256": "815776758c155e9df8ea36e744d35b41257633208055c941a2bcd0a01d384a7c",
+ "questions": [
+  {
+   "file": "software/programs/quiz-nn/routines.S",
+   "line": 194,
+   "exercise": null,
+   "quote": "    addi sp, sp, -16",
+   "prompt": "Which registers does this instruction read and write here, and which rule of the calling convention must the routine keep around it?",
+   "answer": "In \"addi sp, sp, -16\", it reads the stack pointer and also write into stack pointer.\nThis register save the start address of a stack, so when the caller call the callee, it have to save the return address.\nThe rule that have to keep around is when calling other function must be a multiple of 16."
+  },
+  {
+   "file": "software/programs/quiz-arith/routines.S",
+   "line": 72,
+   "exercise": null,
+   "quote": "    bgeu a0, a1, 3f",
+   "prompt": "What is this instruction for in your routine, and what would one call cost (more or fewer cycles, and why) without it?",
+   "answer": "In \"bgeu a0, a1, 3f\", a0 is dividend, a1 is divider, so this instruction is to deal with the edge case.\nThe edge case is when divider greater and equal than dividend.\nIf in this case, return a0 as 0 and a1 get a0.\nIf without this case, it can use \"blt a1, a0, 3f\" replace it.\nSo the cycles may not change."
+  }
+ ],
+ "answered_at": "2026-12-18T18:26:16+0800"
+}
