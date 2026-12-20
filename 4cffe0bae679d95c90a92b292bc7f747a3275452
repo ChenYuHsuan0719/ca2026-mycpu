@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "4cffe0bae679d95c90a92b292bc7f747a3275452",
+ "base": "f6f7f02d56e79af8e158689b7136daecec3af52d",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "42d83ef103729194766f3cbb1a914a3c457ae4f44e3d97d203476be03b892736",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+   "line": 80,
+   "exercise": "1.4",
+   "quote": "    target := alu.io.out(31, 1) ## 0.U(1.W)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "When the instruction is jalr ra, imm, the execute stage will calculate the value that jalr will jump to.\nAnd the rule of calculating target of jalr is to get 31 to 1 bit of imm and then conacatenate a 0 at the tail.\nIf this line is wrong, the jalr will jump to wrong place, so we can see T1ExecuteSpec.scala will appear error message.\nWe will see the expected value and the result is different."
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+   "line": 64,
+   "exercise": "1.1",
+   "quote": "  when(io.commit) {",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "The definition of `commit` is the instruction at `pc` completes in this cycle and does not halt the core (val commit = completes && !halts in CPU.scala).\nWhen the task is finish is this cycle and not halt, then can assign next_pc to pc.\nMaybe \"!active && !fetch_fault\" can replace the commit.\nI think there won't have trouble with this replacement, because  completes = !active ,  !halts = !fetch_fault"
+  }
+ ],
+ "answered_at": "2026-12-20T10:20:21+0800"
+}
