@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "8df3aa14b885579adda2ba4f4273796a98c5b08e",
+ "base": "1815af5c5a9888ef3b80d5cb8991e41c376fba4d",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "203f9d436611a8c084dfe77cebf9e3ca2ba8b31904ddda55245681533fe29442",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 213,
+   "exercise": "3.7",
+   "quote": "  memory.io.enable := fetched && !take_interrupt && !illegal && !d.ecall && !d.ebreak && !execute.io.target_misaligned && !fetch.io.fetch_fault",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "This logic determines whether the data port can be accessed for the current instruction. For devices like UART or SimCtrl, the mere act of sending a request triggers an effect. Therefore, it is crucial to verify that the instruction will not result in a trap *before* the request is dispatched.\nThe `enable` signal is asserted only if: an instruction has been successfully fetched; no interrupts are being accepted; the fetch did not fail; the instruction is valid (not illegal); it is not an `ecall` or `ebreak`; and the jump target is properly aligned.\nIf this logic is incorrect, a scenario could arise where an instruction that *should* trigger a trap is instead treated as a valid data port access. This would cause an operation intended for exception handling to be processed as a normal execution flow, leading to errors.\n`InterruptSpec.scala` is a potential point of failure, as it manages the logic for all interrupt lines, the `enable` signal, the MIE (Machine Interrupt Enable) bit, interrupt prioritization, and wake-up events."
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 421,
+   "exercise": "3.2",
+   "quote": "    mstatus_mie := false.B",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "This line indicates that when `trap_taken` is true, `mstatus_mie` should be set to `false`. \n`mstatus_mie` determines whether the system enters a trap handler; interrupts must be disabled.\nIt is written this way because `mstatus_mie` must be set to `false` regardless of whether the event is an exception or an interrupt.\nIf a different value were chosen, interrupts would remain enabled, preventing the system from entering the trap handler and causing the entire program to hang."
+  }
+ ],
+ "answered_at": "2026-12-24T16:04:23+0800"
+}
