@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "N26141907",
+ "email": "aiken.sunny@gmail.com",
+ "head": "bf9f05d4cf3447d84521e35c76bd205d006d9daf",
+ "base": "8df3aa14b885579adda2ba4f4273796a98c5b08e",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "2cf244961293f6ae8158945367e4c39dc7bc45c7449e8906afb8b10c9419be10",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 96,
+   "exercise": "4.8",
+   "quote": "    expected_pc := io.redirect.bits",
+   "prompt": "What does this line decide, and in which clock cycle does its value matter? Name a signal that reads it.",
+   "answer": "`expected_pc` represents the PC of the next response that needs to be retained.\nDuring a redirect (flush), the next instruction to be retained is the one at the new address—specifically, `io.redirect.bits`.\nIn the normal case, when a response is retained, the value is incremented by 4.\nThis is used for `queue.io.enq.bits.pc`, indicating the PC of the instruction being enqueued.\nWhen there is memory latency, requests continue to be issued, causing the PC to \"run ahead\"; therefore, the current PC cannot be used as the address for the response."
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+   "line": 83,
+   "exercise": "4.2",
+   "quote": "    case Variant.EarlyBranch => forward || (io.id.early && (reads(io.ex) || (reads(io.mem) && io.mem.late)))",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "`io.stall` determines whether an instruction in the ID stage must stall during the current cycle—specifically because a required value is not yet available at the necessary destination.\nThe primary condition is that an instruction must be present in the ID stage. Beyond that, depending on the specific variant, certain scenarios—such as `reads(ex)` or `reads(mem)`—will trigger a stall.\nThis logic accounts for `EarlyBranch`. For standard instructions, the behavior is identical to standard forwarding; the distinction lies with instructions flagged by `io.id.early` (e.g., branches, `jalr`), which require their operand values ​​as early as the ID stage.\nFor instructions marked `io.id.early`: if the producer is in the EX stage, the result has not yet been calculated, necessitating a stall. If the producer is in the MEM stage, the value can be retrieved via EX/MEM forwarding—unless the signal is classified as \"late.\"\nTherefore, the logic involves a combination of forwarding conditions and specific criteria for `io.id.early` instructions based on the producer's stage.\nUsing the wrong operator here can lead to incorrect stall behavior: either stalling when it shouldn't, or failing to stall when it should."
+  }
+ ],
+ "answered_at": "2026-12-25T14:49:29+0800"
+}
