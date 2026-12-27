@@ -177,3 +177,6 @@ lazy val soc = (project in file("5-soc"))
     // spec options given to sbt as -Dmycpu.t5.<name>=<value> reach the forked test JVM
     Test / javaOptions ++= sys.props.toSeq.collect { case (k, v) if k.startsWith("mycpu.t5.") => s"-D$k=$v" }
   )
+
+// Term project: the superscalar, out-of-order core.
+lazy val ooo = (project in file("ooo")).settings(mycpuSettings)
