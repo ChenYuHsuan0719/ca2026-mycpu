@@ -4,6 +4,7 @@
 expected.txt whitespace=-blank-at-eof,-trailing-space
 /web/vendor/** whitespace=-blank-at-eof,-trailing-space,-space-before-tab
 /tests/riscv-tests/LICENSE* whitespace=-blank-at-eof
+/software/benchmarks/coremark/LICENSE.md whitespace=-trailing-space
 
 # Binary files that are committed on purpose: the pre-commit hook refuses any other one.
 /sim/tests/golden/*.ppm.gz binary

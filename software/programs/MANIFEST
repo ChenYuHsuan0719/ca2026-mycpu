@@ -30,6 +30,9 @@ qrcode     user     T1
 uart       mmio-in  T1
 dhrystone  user     T1
 duremark   user     T1
+# coremark is a workload of the out-of-order core (PLATFORM=ooo), whose own checks
+# run it, so for the tasks it is only built, like the programs that need input.
+coremark   mmio-in  T5
 ecall      privileged T3
 irqtrap    privileged T3
 hazards    user     T4

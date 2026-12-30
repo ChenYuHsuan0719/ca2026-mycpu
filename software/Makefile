@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Bare-metal programs and benchmarks for MyCPU.
 #
-#   make [all|<program>] [PLATFORM=mycpu|rv32emu] [ARCH=rv32i|rv32i_zicsr|...]
+#   make [all|<program>] [PLATFORM=mycpu|rv32emu|ooo] [ARCH=rv32i|rv32i_zicsr|...]
 #   make check-rv32emu    build for rv32emu, run every `user` program and compare
 #   make check-no-m       no M instruction in any no-M ELF; the M fixture has them
 #   make check-identical  the two platforms' ELFs differ only in the platform slot
@@ -13,7 +13,8 @@
 # Output: $(BUILD)/sw/<platform>/<arch>/<program>.{elf,dis,map}, where BUILD
 # defaults to the repository's build directory.
 #
-# Options: LOOPS=<n> (Dhrystone), ITERATIONS=<n> (DureMark), CONSOLE_UART=1
+# Options: LOOPS=<n> (Dhrystone), ITERATIONS=<n> (DureMark),
+# COREMARK_ITERATIONS=<n> (CoreMark), CONSOLE_UART=1
 # (mycpu console through the UART instead of SimCtrl), and the QR_* and VGA
 # program variables below. Every option is part of the build identity:
 # changing one rebuilds what it affects.
@@ -67,8 +68,8 @@ OBJDUMP := $(CROSS)objdump
 OBJCOPY := $(CROSS)objcopy
 NM      := $(CROSS)nm
 
-ifeq ($(filter $(PLATFORM),mycpu rv32emu),)
-$(error PLATFORM must be mycpu or rv32emu, not '$(PLATFORM)')
+ifeq ($(filter $(PLATFORM),mycpu rv32emu ooo),)
+$(error PLATFORM must be mycpu, rv32emu or ooo, not '$(PLATFORM)')
 endif
 ifeq ($(filter $(QR_GF),table bitwise),)
 $(error QR_GF must be table or bitwise, not '$(QR_GF)')
@@ -101,7 +102,9 @@ CFLAGS := -march=$(ARCH) -mabi=ilp32 -O2 -ffreestanding -nostdlib -nostdinc \
 ifeq ($(PLATFORM)$(HAS_ZICSR),mycpu)
 CFLAGS += -DMYCPU_NO_ZICSR
 endif
-LDFLAGS := -march=$(ARCH) -mabi=ilp32 -nostdlib -static -T runtime/link.ld \
+# The out-of-order core has its RAM at another address.
+LDSCRIPT := runtime/link$(if $(filter ooo,$(PLATFORM)),-ooo).ld
+LDFLAGS := -march=$(ARCH) -mabi=ilp32 -nostdlib -static -T $(LDSCRIPT) \
            -Wl,--no-warn-rwx-segments
 
 # Every directory under programs/ and benchmarks/ is a program built from all
@@ -116,6 +119,10 @@ dir_of        = $(filter %/$(1),$(PROGRAM_DIRS))
 QR_TEXT_H        := $(OBJ)/qrcode/qr_text_gen.h
 CFLAGS_dhrystone := -fno-inline -fno-builtin $(if $(LOOPS),-DLOOPS=$(LOOPS))
 CFLAGS_duremark  := $(if $(ITERATIONS),-DITERATIONS=$(ITERATIONS))
+COREMARK_ITERATIONS ?= 10
+CFLAGS_coremark := -DPERFORMANCE_RUN=1 -DITERATIONS=$(COREMARK_ITERATIONS)
+# CoreMark prints the flags that it is built with.
+CFLAGS_coremark += -DFLAGS_STR=$(call sq,"$(strip $(CFLAGS) $(CFLAGS_coremark))")
 # The encoder's options, for every program that is built with qrcode/qr.c.
 QR_ENCODER_CFLAGS := -DQR_GF_$(if $(filter table,$(QR_GF)),TABLE,BITWISE) \
                      $(if $(QR_TEXT),-include $(QR_TEXT_H))
@@ -223,7 +230,7 @@ $(OBJ)/$(1)/%.o: $(call dir_of,$(1))/%.c $(OBJ)/$(1)/flags
 $(OBJ)/$(1)/%.o: $(call dir_of,$(1))/%.S $(OBJ)/$(1)/flags
 	$(CC) $(CFLAGS) $$(CFLAGS_$(1)) -I$(call dir_of,$(1)) -c $$< -o $$@
 
-$(OUT)/$(1).elf: $(CRT0_OBJ) $(call objs_of,$(1)) $(RUNTIME_OBJS) $(PLATFORM_OBJ) runtime/link.ld
+$(OUT)/$(1).elf: $(CRT0_OBJ) $(call objs_of,$(1)) $(RUNTIME_OBJS) $(PLATFORM_OBJ) $(LDSCRIPT)
 	$(CC) $(LDFLAGS) -Wl,-Map=$(OUT)/$(1).map -o $$@ \
 	    $(CRT0_OBJ) $(call objs_of,$(1)) $(RUNTIME_OBJS) $(PLATFORM_OBJ) -lgcc
 endef
