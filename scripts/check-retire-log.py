@@ -3,7 +3,7 @@
 """Check the retire log of a core with random programs.
 
 Usage: scripts/check-retire-log.py --sim <simulator> [--programs <n>] [--seed <n>]
-                                   [--jobs <n>] [--out <dir>] [--cross <prefix>]
+                                   [--jobs <n>] [--out <dir>] [--cross <prefix>] [--integer]
 
 Each program is a loop of random RV32IM instructions, with many of the cases that an
 out-of-order core or its log can get wrong: instructions that only write x0, pairs that
@@ -11,6 +11,9 @@ can be fused, short branches over dropped instructions, calls, stores and loads 
 same addresses, and exceptions. It runs on the simulator (`+elf=`, `+max-cycles=`,
 `+retire-log=`) and on the interpreter of scripts/rv32im.py, and the two logs have to be
 equal line by line. The instructions of the boot ROM (0x80000000 and up) are skipped.
+
+With `--integer` the programs keep to what a core without loads, stores, the M extension,
+CSRs and exceptions can run: integer instructions, branches, jumps and calls.
 
 The exit status is 0 when every program passes with equal logs. The programs and the
 logs stay in the output directory, so a difference can be read there.
@@ -30,6 +33,7 @@ import rv32im  # noqa: E402
 
 BOOT_ROM = 0x80000000
 REGISTER = "add sub sll slt sltu xor srl sra or and mul mulh mulhsu mulhu div divu rem remu".split()
+M_EXTENSION = 8  # the last names of REGISTER
 IMMEDIATE = "addi slti sltiu xori ori andi".split()
 BRANCH = "beq bne blt bge bltu bgeu".split()
 WORK = [f"x{i}" for i in (1, *range(5, 16))]
@@ -40,6 +44,9 @@ csrw mtvec, t0
 la s11, buffer
 la sp, buffer+2048
 li s10, 12
+"""
+INTEGER_HEAD = """.globl _start
+_start: li s10, 12
 """
 TAIL = """addi s10, s10, -1
 beqz s10, done
@@ -55,7 +62,8 @@ f2: addi a2, a1, 9
 ret
 f3: mv a3, a2
 ret
-.balign 4
+"""
+HANDLER = """.balign 4
 handler: csrr t4, mepc
 addi t4, t4, 4
 csrw mepc, t4
@@ -66,14 +74,15 @@ buffer: .skip 4096
 """
 
 
-def fragment(rng, label):
+def fragment(rng, label, integer):
     """Return a few random instructions that belong together."""
+    register = REGISTER[:-M_EXTENSION] if integer else REGISTER
     a, b, c = (rng.choice(WORK) for _ in range(3))
     dest = rng.choice([a] * 5 + ["x0"])
     low = rng.randrange(-2048, 2048)
-    kind = rng.randrange(17)
+    kind = rng.choice([*range(12), 15]) if integer else rng.randrange(17)
     if kind < 4:
-        return [f"{rng.choice(REGISTER)} {dest}, {b}, {c}"]
+        return [f"{rng.choice(register)} {dest}, {b}, {c}"]
     if kind == 4:
         return [f"{rng.choice(IMMEDIATE)} {dest}, {rng.choice([b, 'x0'])}, {low}"]
     if kind == 5:
@@ -87,7 +96,8 @@ def fragment(rng, label):
     if kind == 9:
         return [f"{rng.choice(BRANCH)} {b}, {c}, {label}", f"addi {a}, {a}, 3", "nop", f"{label}:"]
     if kind == 10:
-        return [rng.choice(["nop", "slti x0, x0, 1", "slti x0, x0, 2", f"mul x0, {b}, {c}"])]
+        name = "xor" if integer else "mul"
+        return [rng.choice(["nop", "slti x0, x0, 1", "slti x0, x0, 2", f"{name} x0, {b}, {c}"])]
     if kind == 11:
         return [f"j {label}", f"addi {a}, {a}, 7", f"{label}:"]
     if kind in (12, 13):
@@ -104,12 +114,13 @@ def fragment(rng, label):
     return [rng.choice(trap + [f"csrr {a}, mscratch", f"csrw mscratch, {b}"])]
 
 
-def program(seed, fragments=400):
+def program(seed, integer=False, fragments=400):
     rng = random.Random(seed)
     lines = [f"li {name}, {rng.randrange(-(2**31), 2**31)}" for name in WORK] + ["top:"]
     for i in range(fragments):
-        lines += fragment(rng, f"l{i}")
-    return HEAD + "\n".join(lines) + "\n" + TAIL
+        lines += fragment(rng, f"l{i}", integer)
+    body = "\n".join(lines) + "\n" + TAIL
+    return INTEGER_HEAD + body if integer else HEAD + body + HANDLER
 
 
 def read_log(path):
@@ -136,7 +147,7 @@ def check(args, seed):
     """Run one program. Return the number of its instructions and what went wrong."""
     base = args.out / f"random-{seed}"
     source, elf, log = (base.with_suffix(suffix) for suffix in (".S", ".elf", ".log"))
-    source.write_text(program(seed), encoding="ascii")
+    source.write_text(program(seed, args.integer), encoding="ascii")
     log.unlink(missing_ok=True)
     build = [args.cross + "gcc", "-march=rv32im_zicsr", "-mabi=ilp32", "-nostdlib", "-nostartfiles"]
     build += ["-Wl,--no-relax", "-Wl,-Ttext=0", str(source), "-o", str(elf)]
@@ -166,6 +177,7 @@ def main():
     parser.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) // 2))
     parser.add_argument("--out", type=pathlib.Path, default=pathlib.Path("build/retire-check"))
     parser.add_argument("--cross", default="riscv-none-elf-")
+    parser.add_argument("--integer", action="store_true", help="only integer instructions and jumps")
     args = parser.parse_args()
     if args.programs < 1:
         parser.error("--programs must be at least 1")

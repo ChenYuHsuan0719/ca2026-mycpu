@@ -1,0 +1,11 @@
+// SPDX-License-Identifier: MIT
+// MyCPU is freely redistributable under the MIT License. See the file
+// "LICENSE" for information on usage and redistribution of this file.
+//
+// The signals of SimTop that the harness reads or writes (see simtop_names.h).
+
+`verilator_config
+
+public_flat_rw -module "ram_*" -var "Memory"
+public_flat_rw -module "SimTop" -var "cycles"
+public_flat_rw -module "SimTop" -var "retired"
